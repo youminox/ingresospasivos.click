@@ -209,35 +209,15 @@ function isValidArticle(a: Partial<Article>): a is Article {
   );
 }
 
-function resolveArticleImage(
-  a: Article,
-  pillarCountMap: Map<string, number>,
-  existingImgs: Set<string>
-): string {
-  const directArt = `/img/articulos/${a.slug}.webp`;
-  if (existingImgs.has(directArt)) return directArt;
-
-  if (a.isPillar) {
-    const catImg = `/img/ambiente/cat-${a.pillar}.webp`;
-    if (existingImgs.has(catImg)) return catImg;
+function resolveArticleImage(a: Article): string {
+  const imgArt = path.join(PUBLIC, "img/articulos", `${a.slug}.webp`);
+  if (fs.existsSync(imgArt)) {
+    return `/img/articulos/${a.slug}.webp`;
   }
-
-  // Si es ficha comercial de un producto FuXion con imagen local oficial en productos-fuxion, alternar con ambientes
-  if (a.productSlug) {
-    const prodBodegon = `/img/productos-fuxion/${a.productSlug}-bodegon.webp`;
-    if (existingImgs.has(prodBodegon)) return prodBodegon;
-  }
-
-  const idx = pillarCountMap.get(a.pillar) || 0;
-  pillarCountMap.set(a.pillar, idx + 1);
-  const pool = PILLAR_SCENE_POOLS[a.pillar] || ["home-hero-fuxion"];
-  const candidate = `/img/ambiente/${pool[idx % pool.length]}.webp`;
-  if (existingImgs.has(candidate)) return candidate;
-
-  const fallbackCat = `/img/ambiente/cat-${a.pillar}.webp`;
-  if (existingImgs.has(fallbackCat)) return fallbackCat;
-
-  return "/img/ambiente/home-hero-fuxion.webp";
+  const imgAmb = path.join(PUBLIC, "img/ambiente", `cat-${a.pillar}.webp`);
+  return fs.existsSync(imgAmb)
+    ? `/img/ambiente/cat-${a.pillar}.webp`
+    : `/img/ambiente/og-default.webp`;
 }
 
 function loadStore(): ContentStore {
